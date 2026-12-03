@@ -31,7 +31,18 @@ if is_ubuntu26_x64; then
 fi
 
 apt-get update
-apt-get install git
+# The apt shim can hide download failures. Use apt-get directly so transient
+# PPA failures are retried and an exhausted retry fails before the Git tests.
+for attempt in 1 2 3 4; do
+    if /usr/bin/apt-get -o DPkg::Lock::Timeout=60 install git; then
+        break
+    fi
+    if [[ "$attempt" -eq 4 ]]; then
+        echo "Git installation from the git-core PPA failed after $attempt attempts" >&2
+        exit 1
+    fi
+    sleep "$((attempt * 15))"
+done
 
 # Git version 2.35.2 introduces security fix that breaks action\checkout https://github.com/actions/checkout/issues/760
 cat <<EOF >> /etc/gitconfig
