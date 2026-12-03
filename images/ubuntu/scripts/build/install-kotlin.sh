@@ -9,7 +9,12 @@
 source $HELPER_SCRIPTS/install.sh
 
 KOTLIN_ROOT="/usr/share"
-download_url=$(resolve_github_release_asset_url "JetBrains/kotlin" 'test("/kotlin-compiler-[0-9]+([.][0-9]+)+[.]zip$")' "latest")
+kotlin_version=$(get_toolset_value '.kotlin.version // "latest"')
+asset_filter='test("/kotlin-compiler-[0-9]+([.][0-9]+)+[.]zip$")'
+if [[ "$kotlin_version" != "latest" ]]; then
+    asset_filter="endswith(\"/kotlin-compiler-${kotlin_version}.zip\")"
+fi
+download_url=$(resolve_github_release_asset_url "JetBrains/kotlin" "$asset_filter" "$kotlin_version")
 archive_path=$(download_with_retry "$download_url")
 
 # Supply chain security - Kotlin
