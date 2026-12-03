@@ -4,6 +4,21 @@
 ##  Desc:  Helper functions for installing tools
 ################################################################################
 
+run_apt_with_retry() {
+    local attempt
+    # Call apt-get directly because the image's temporary shim can hide failures.
+    for attempt in 1 2 3 4; do
+        if /usr/bin/apt-get -o DPkg::Lock::Timeout=60 "$@"; then
+            return 0
+        fi
+        if [[ "$attempt" -eq 4 ]]; then
+            echo "apt-get $* failed after $attempt attempts" >&2
+            return 1
+        fi
+        sleep "$((attempt * 15))"
+    done
+}
+
 download_with_retry() {
     local url=$1
     local download_path=$2

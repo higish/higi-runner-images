@@ -7,10 +7,18 @@
 # Install Kotlin
 $kotlinVersion = (Get-ToolsetContent).kotlin.version
 
-$kotlinDownloadUrl = Resolve-GithubReleaseAssetUrl `
-    -Repo "JetBrains/kotlin" `
-    -Version "$kotlinVersion" `
-    -Asset "kotlin-compiler-*.zip"
+$releases = Get-GithubReleasesByVersion -Repository "JetBrains/kotlin" -Version $kotlinVersion -WithAssetsOnly
+$kotlinDownloadUrl = foreach ($release in $releases) {
+    $assetName = "kotlin-compiler-$($release.version).zip"
+    $asset = $release.assets | Where-Object name -CEQ $assetName
+    if ($asset) {
+        $asset.browser_download_url
+        break
+    }
+}
+if (-not $kotlinDownloadUrl) {
+    throw "No standard Kotlin compiler ZIP found for version $kotlinVersion"
+}
 $kotlinArchivePath = Invoke-DownloadWithRetry $kotlinDownloadUrl
 
 #region Supply chain security

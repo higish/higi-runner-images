@@ -21,9 +21,9 @@ fi
 FIREFOX_REPO="ppa:mozillateam/ppa"
 
 # Install Firefox
-add-apt-repository $FIREFOX_REPO -y
-apt-get update
-apt-get install --target-release 'o=LP-PPA-mozillateam' -y firefox
+add-apt-repository "$FIREFOX_REPO" -y -n
+run_apt_with_retry -o APT::Update::Error-Mode=any update
+run_apt_with_retry install --target-release 'o=LP-PPA-mozillateam' -y firefox
 
 # Remove source repos
 add-apt-repository --remove $FIREFOX_REPO
